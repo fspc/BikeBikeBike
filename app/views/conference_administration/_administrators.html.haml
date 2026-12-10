@@ -37,5 +37,17 @@
       = emailfield :email, nil, required: true
       = button :add_member, value: :add_org_member, class: :small
 
+  - if current_user.administrator?
+    %h3=_'articles.admin.info.headings.Login_Links'
+    %p=_'articles.admin.info.descriptions.Login_Links'
+    = admin_update_form class: 'mini-flex-form' do
+      = userfield :email, nil, required: true
+      = button :generate_login_link, value: :generate_login_link, class: :small
+    - if @login_link.present?
+      .details.login-link
+        %h5=_'articles.admin.info.labels.Login_Link'
+        = text_field_tag :login_link, @login_link, readonly: true, onclick: 'this.select();', onfocus: 'this.select();', style: 'width: 100%; max-width: 46em; font-size: 0.85em;'
+        %p=_'articles.admin.info.descriptions.Login_Link_Help'
+
 = columns(large: 2) do
   &nbsp;

@@ -1278,6 +1278,9 @@ en:
         error_removing_org_member: Error removing user from organization
         error_adding_administrator: Error adding administrator
         error_removing_administrator: Error removing administrator
+        error_generating_login_link: Only site administrators can generate a sign-in
+          link
+        error_user_not_found: No account was found for that email address
     template:
       body: 'There were problems with the following fields:'
       header:
@@ -1334,6 +1337,7 @@ en:
         administrator_added: Administrator added to conference
         administrator_removed: Administrator removed from conference
         distance_saved: Provider options updated
+        login_link_generated: Sign-in link generated
   conference:
     actions:
       Register: Register
@@ -1524,6 +1528,7 @@ en:
           poster: Poster
           Host_Organizations: Host Organizations
           External_Administrators: Conference Administrators
+          Login_Links: Sign-in Links
         description: These are the basic details about your conference that you will
           likely want to configure before enabling your conference. One ready, contact
           the site administrator to make the conference public.
@@ -1537,6 +1542,12 @@ en:
             You will also need to add them to to the "Conference Administrators" list above. If an organization is not listed here, please
             contact a site administrator.
           External_Administrators: Users from witin or outside of the host organizations that have administration privileges on this site.
+          Login_Links: Generate a one-time sign-in link to give to someone who is not receiving our confirmation emails. Only site administrators can do this.
+          Login_Link_Help: Anyone who opens this link is signed in as that person, so
+            only send it over a channel you trust. The link expires about a day after
+            it is generated.
+        labels:
+          Login_Link: Sign-in link
       copy:
         heading: Site Copy
         description: Copy that is displayed in the front page, the details page, emails,
@@ -2468,6 +2479,7 @@ en:
         agree: I Agree
         custom_amount: Custom amount
         edit_registration: Edit my registration
+        generate_login_link: Generate link
         register: Register
         save: Save
         test: Test

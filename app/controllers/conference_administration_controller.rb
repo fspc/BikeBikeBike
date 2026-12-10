@@ -1099,6 +1099,40 @@ class ConferenceAdministrationController < ApplicationController
         rescue
           set_error_message(@admin_step)
         end
+      when 'generate_login_link'
+        # A sign-in link is equivalent to logging in as that person, so only a
+        # site administrator may mint one - conference hosts are not enough.
+        unless current_user.administrator?
+          set_error_message :error_generating_login_link
+          return false
+        end
+
+        email = (params[:email] || '').strip
+        user = email.present? ? User.find_user(email) : nil
+
+        if user.nil?
+          set_error_message :error_user_not_found
+          return false
+        end
+
+        # Build the confirmation directly instead of calling generate_confirmation,
+        # which would also send an email, require a reCAPTCHA token and stamp this
+        # administrator's own session with the target user's id.
+        confirmation = EmailConfirmation.create(user_id: user.id, url: '/')
+
+        unless confirmation.persisted? && confirmation.token.present?
+          set_error_message :error_generating_login_link
+          return false
+        end
+
+        # /user/confirm/:token only signs a person in when their own session already
+        # holds a matching confirm_uid, so it would fail when the link is pasted into
+        # a different browser. /user/doconfirm carries the address instead and signs
+        # the visitor in from any browser.
+        @login_link = do_confirm_url(email: user.email, token: confirmation.token)
+
+        set_success_message :login_link_generated
+        return true
       else
         do_404
         return true
