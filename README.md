@@ -194,6 +194,69 @@ services:
 </details>
 
 
+### Job Scheduler: daily error-report digest (bikebike-error-digest)
+
+The same Ofelia mechanism runs the daily error-report digest.  Error reports
+(js_error / server exceptions) are stored in the database as they happen —
+the web path sends no email anymore.  Every night Ofelia executes this job
+*inside* the `bikebike` container:
+
+```
+/app/BikeBike/bin/rails runner ErrorReportDigest.deliver_today!
+```
+
+which:
+
+1. emails **one** digest containing every error report collected on that
+   America/New_York calendar day to all administrators — and sends
+   **nothing at all** on days with no reports — then
+2. prunes `reports` and `requests` older than 90 days
+   (`ErrorReportDigest::RETENTION_DAYS`) so the tables stay bounded.
+
+The job is defined by labels on the `bikebike` service in
+[docker-compose.yml](docker-compose.yml):
+
+```yaml
+ofelia.job-exec.bikebike-error-digest.schedule: "55 3 * * *"   # 03:55 UTC
+ofelia.job-exec.bikebike-error-digest.container: "bikebike"
+ofelia.job-exec.bikebike-error-digest.command: "/app/BikeBike/bin/rails runner ErrorReportDigest.deliver_today!"
+ofelia.job-exec.bikebike-error-digest.user: "root:root"
+```
+
+Ofelia's clock is **UTC**, so `55 3 * * *` lands at 22:55 ET in winter
+(EST) and 23:55 ET in summer (EDT) — always inside the intended calendar
+day.  (04:55 UTC would drift past midnight during EDT and would compute the
+wrong day's window, silently skipping that day's reports.)
+
+**When you add or change a cron job** — container labels are immutable, so
+the *target* container must be recreated first, then Ofelia re-reads them:
+
+```bash
+cd /home/bikebike/docker/bikebike
+docker compose up -d bikebike                # apply new labels (recreates the container)
+
+cd /home/bikebike/docker/ofelia
+docker compose restart                        # Ofelia reloads the jobs
+# (equivalently: docker restart ofelia — it is its own compose project)
+```
+
+Ofelia confirms registration in its log:
+
+```
+New job registered "bikebike-error-digest" - ".../rails runner ErrorReportDigest.deliver_today!" - "55 3 * * *"
+Starting scheduler with 3 jobs
+```
+
+Manual runs and troubleshooting:
+
+```bash
+docker exec bikebike bin/rails runner ErrorReportDigest.deliver_today!   # full nightly behaviour
+docker exec bikebike bin/rails runner 'ErrorReportDigest.deliver_on(Date.today + 1)'  # empty-day test: sends nothing
+docker exec bikebike bin/rails runner 'ErrorReportDigest.prune!(90)'     # prune only
+docker logs ofelia | grep error-digest
+```
+
+
 ### Production and Development mode
 
 You may easily switch between the production and development environment in the .env file.  

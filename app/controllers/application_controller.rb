@@ -72,7 +72,12 @@ class ApplicationController < BaseController
 
   def report_on(report)
     return if Rails.env.development? || Rails.env.test?
-    send_mail(:error_report, report.signature)
+    # Reports are persisted by their creators (Report.create in js_error and
+    # handle_exception). Delivery is batched into one daily email by
+    # ErrorReportDigest, triggered by the ofelia job "bikebike-error-digest"
+    # (see docker-compose.yml labels). Sending here produced one email per
+    # report, fanned out to every administrator.
+    Rails.logger.info("error report stored: [#{report.source}] #{report.signature}")
   end
 
   def application_setup

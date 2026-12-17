@@ -13,9 +13,6 @@ class UserMailer < ActionMailer::Base
     if @confirmation.present?
       I18n.locale = @confirmation.user.locale if @confirmation.user.locale.present?
       mail to: @confirmation.user.named_email, subject: clean_subject(_'email.subject.confirm_email','Please confirm your email address')
-      File.write('mailerdebug', @confirmation.user.named_email, mode: 'a')
-      File.write('mailerdebug', " (in user_mailer.rb at " + Time.now.strftime("%d/%m/%Y %H:%M") + ")\n", mode: 'a')
-      
     end
   end
 
@@ -126,32 +123,18 @@ class UserMailer < ActionMailer::Base
     mail to: @user.named_email, subject: clean_subject(subject)
   end
 
-  def error_report(report_signature)
-    @reports = Report.where(signature: report_signature).order('created_at DESC')
-    @report = @reports.first
-
-    return unless @report.present?
-
-    @title = case @report.source.to_sym
-              when :javascript
-                "JavaScript fatal report"
-              when :i18n
-                "Missing translation report"
-              else
-                "Fatal report"
-              end
-    subject = "#{@title}: #{report_signature}"
-
-    @request = Request.find_by_request_id(@report.request_id)
-
-    return unless @request.present?
-
-    @user = User.find(@request.data['user'].to_i) if @request.data['user'].present?
-
-    File.write('mailerdebug', report_signature, mode: 'a')
-    File.write('mailerdebug', " (in user_mailer.rb at " + Time.now.strftime("%d/%m/%Y %H:%M") + ")\n", mode: 'a')
-
-    mail to: administrators, subject: clean_subject(subject), reply_to: @user.present? ? @user.named_email : nil
+  # One email containing every error report collected on +day+ (all sources:
+  # javascript, application, i18n). Sent by ErrorReportDigest via the ofelia
+  # job "bikebike-error-digest"; empty days send nothing (see
+  # ErrorReportDigest.deliver_on). Replaces the old per-report error_report
+  # mailer, which emailed every administrator once per occurrence.
+  def error_report_digest(reports, day_label)
+    @reports = reports
+    @day_label = day_label
+    counts = reports.group_by { |r| r.source.to_s }.map { |src, rs| "#{src}: #{rs.size}" }.join(', ')
+    plural = reports.size == 1 ? '' : 's'
+    subject = "Daily error report #{day_label}: #{reports.size} report#{plural} (#{counts})"
+    mail to: administrators, subject: clean_subject(subject)
   end
 
   def contact(from, subject, message, email_list)

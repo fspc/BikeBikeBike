@@ -1,0 +1,57 @@
+%h1= "Daily error report: #{@day_label}"
+
+%p.summary
+  = "#{@reports.size} report#{@reports.size == 1 ? '' : 's'} - "
+  = @reports.group_by { |r| r.source.to_s }.map { |src, rs| "#{src}: #{rs.size}" }.join(', ')
+
+- @reports.each do |report|
+  - request_record = Request.find_by_request_id(report.request_id)
+  - report_user = nil
+  - if request_record && request_record.data['user'].present?
+    - report_user = User.find_by_id(request_record.data['user'].to_i)
+  .error-report
+    %hr
+    %h2= "#{report.source} report - #{report.created_at.in_time_zone('America/New_York').strftime('%Y-%m-%d %H:%M %Z')}"
+
+    %h3 Error details
+    %code.signature{class: "#{report.source}-signature"}= report.signature
+    %code.backtrace{class: "#{report.source}-backtrace"}= report.backtrace.to_s.gsub(/\n+\s+/, '<br>&nbsp;&nbsp;').html_safe
+
+    %h3 Request details
+    - if request_record
+      .request-details
+        %table
+          %tr
+            %th Response code
+            %td= request_record.response
+          - if report_user
+            %tr
+              %th User ID
+              %td= report_user.id
+            %tr
+              %th User Email
+              %td= report_user.email
+            %tr
+              %th User Name
+              %td= report_user.firstname
+          - else
+            %tr
+              %th User ID
+              %td NULL
+          %tr.spacer
+            %td{ colspan: 2 }
+          - request_record.data.each do |key, value|
+            - next if key.to_s == 'user'
+            %tr
+              %th= key.to_s.titlecase
+              %td
+                - if value.is_a?(Hash)
+                  %table
+                    - value.each do |k, v|
+                      %tr
+                        %th= k
+                        %td= v
+                - else
+                  = value.to_s
+    - else
+      %p No request details were recorded for this report.
