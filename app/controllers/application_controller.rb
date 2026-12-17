@@ -10,17 +10,35 @@ class ApplicationController < BaseController
 
   helper_method :protect, :policies
 
-  RECAPTCHA_MINIMUM_SCORE = 0.5
+  TURNSTILE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
+  # data-action values set by our four widgets (login modal, login form,
+  # registration sign-in, conference confirm-email).
+  TURNSTILE_ACTIONS = %w[sign_in registration_sign_in conferences_confirm login].freeze
 
-  def verify_recaptcha?(token, recaptcha_action)
-    recaptcha_secret_key = ENV['RECAPTCHA_SECRET_KEY']
+  # Verify a Cloudflare Turnstile token before sending confirmation mail.
+  # FAILS CLOSED: blank token, wrong/absent action, foreign hostname, stale
+  # token, or any network/parse error returns false — the caller then
+  # refuses to send. Rejected responses are logged for the post-deploy watch.
+  def verify_turnstile?(token, expected_actions = TURNSTILE_ACTIONS)
+    return false if token.blank?
 
-    uri = URI.parse("https://www.google.com/recaptcha/api/siteverify?secret=#{recaptcha_secret_key}&response=#{token}")
-    response = Net::HTTP.get_response(uri)
-    json = JSON.parse(response.body)
-    # json['success'] && json['score'] > RECAPTCHA_MINIMUM_SCORE && json['action'] == recaptcha_action
-    puts json.inspect
-    json['success'] && json['score'] > RECAPTCHA_MINIMUM_SCORE
+    uri = URI.parse(TURNSTILE_VERIFY_URL)
+    res = Net::HTTP.post_form(uri,
+      'secret'   => ENV['TURNSTILE_SECRET_KEY'],
+      'response' => token,
+      'remoteip' => request.remote_ip)
+    json = JSON.parse(res.body)
+
+    ok = json['success'] == true &&
+         Array(expected_actions).include?(json['action'].to_s) &&
+         json['hostname'] == request.host &&
+         json['challenge_ts'].present? &&
+         Time.parse(json['challenge_ts']) > 5.minutes.ago
+    Rails.logger.warn("verify_turnstile? rejected: #{json.inspect}") unless ok
+    ok
+  rescue StandardError => e
+    Rails.logger.warn("verify_turnstile? failed: #{e.class}: #{e.message}")
+    false
   end
 
   def default_url_options
@@ -665,7 +683,7 @@ class ApplicationController < BaseController
 
       # puts lookup_context.find_all(params[:action], params[:controller]).inspect 
 
-      unless verify_recaptcha?(params[:recaptcha_token], 'sign_in')
+      unless verify_turnstile?(params['cf-turnstile-response'] || params[:cf_turnstile_response])
         flash.now[:error] = 'recaptcha.errors.verification_failed'
         return render 'about'
       end

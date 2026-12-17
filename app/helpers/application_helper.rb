@@ -10,7 +10,7 @@ module ApplicationHelper
   include TableHelper
   include AdminHelper
 
-  RECAPTCHA_SITE_KEY = ENV['RECAPTCHA_SITE_KEY']
+  TURNSTILE_SITE_KEY = ENV['TURNSTILE_SITE_KEY']
 
   def is_production?
     Rails.env == 'production' || Rails.env == 'preview'
@@ -24,37 +24,12 @@ module ApplicationHelper
     ApplicationController::generate_confirmation(user, url, expiry)
   end
   
-  def include_recaptcha_js
-    raw %Q{
-      <script src="https://www.google.com/recaptcha/api.js?render=#{RECAPTCHA_SITE_KEY}"></script>
-    }
-  end
-
-  def recaptcha_execute(action)
-    id = "recaptcha_token_#{SecureRandom.hex(10)}"
-
-    raw %Q{
-      <input name="recaptcha_token" type="hidden" id="#{id}"/>
-      <script>
-        if (typeof grecaptcha !== 'undefined') {
-          grecaptcha.ready(function() {
-            grecaptcha.execute('#{RECAPTCHA_SITE_KEY}', {action: '#{action}'}).then(function(token) {
-              document.getElementById("#{id}").value = token;
-            }).catch(function(error) {
-              console.error('reCAPTCHA execution error:', error);
-            });
-          });
-        } else {
-          document.addEventListener('grecaptcha-ready', function() {
-            grecaptcha.execute('#{RECAPTCHA_SITE_KEY}', {action: '#{action}'}).then(function(token) {
-              document.getElementById("#{id}").value = token;
-            }).catch(function(error) {
-              console.error('reCAPTCHA execution error:', error);
-            });
-          });
-        }
-      </script>
-    }
+  # Cloudflare Turnstile widget. api.js (loaded once in the layout) auto-renders
+  # every .cf-turnstile div on the page and injects a hidden
+  # cf-turnstile-response input into the enclosing form — the server reads it
+  # in ApplicationController#verify_turnstile?.
+  def turnstile_widget(action)
+    raw %Q{<div class="cf-turnstile" data-sitekey="#{TURNSTILE_SITE_KEY}" data-action="#{action}" data-theme="auto"></div>}
   end
 
 end
