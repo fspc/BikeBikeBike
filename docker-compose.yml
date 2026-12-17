@@ -22,7 +22,7 @@
 services:
 
   redis:
-    # container_name: bikebikebike-redis
+    container_name: bikebike-redis
     image: redis:6.2-alpine 
     ports:
       - "6379"
@@ -38,7 +38,7 @@ services:
   # Run sidekiq as it's own process using the same image that bikbike uses!
   sidekiq:
     image: bikebikebike 
-    # container_name: bikebikebike-sidekiq
+    container_name: bikebike-sidekiq
     command: sidekiq -q production
     environment:
       - REDIS_URL=redis://redis:6379
@@ -61,7 +61,7 @@ services:
         max-file: "3"
 
   db:
-    # container_name: bikebikebike-db
+    container_name: bikebike-db
     image: postgres:9.5
     ports:
       - "5432"
@@ -72,7 +72,7 @@ services:
         max-size: "10m"
         max-file: "3"
     volumes:
-      - bikebikebike_db:/var/lib/postgresql/data
+      - bikebike_db:/var/lib/postgresql/data
     environment:
      - POSTGRES_PASSWORD=password
      - POSTGRES_USER=bike_bike
@@ -81,7 +81,7 @@ services:
   bikebike:
     build: .
     image: bikebikebike
-    # container_name: bikebikebike
+    container_name: bikebike
     networks:
       letsencrypt:
       default: 
@@ -106,10 +106,12 @@ services:
       - REDIS_URL=redis://redis:6379
       - RECAPTCHA_SECRET_KEY=${RECAPTCHA_SECRET_KEY:-123456789}
       - RECAPTCHA_SITE_KEY=${RECAPTCHA_SITE_KEY:-123456789}      
+      - TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY:?TURNSTILE_SECRET_KEY missing from .env}
+      - TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY:?TURNSTILE_SITE_KEY missing from .env}
     volumes:
-      - bikebikebike:/app/BikeBike
-      - bikebikebike_bundle:/usr/local/bundle
-      - bikebikebike_uploads:/app/BikeBike/public/uploads
+      - bikebike:/app/BikeBike
+      - bikebike_bundle:/usr/local/bundle
+      - bikebike_uploads:/app/BikeBike/public/uploads
     expose:
       - "3000"
     links:
@@ -117,14 +119,18 @@ services:
     # Make sure to rename container to what is being used 
     labels:
       ofelia.enabled: "true" # in rss2email      
-      ofelia.job-exec.bikebikebike-caniuse.schedule: "@every 6h"
-      ofelia.job-exec.bikebikebike-caniuse.container: "bikebikebike"
-      ofelia.job-exec.bikebikebike-caniuse.command: "/app/BikeBike/caniuse.js"
-      ofelia.job-exec.bikebikebike-caniuse.user: "root:root"
-      ofelia.job-exec.bikebikebike-browserlist.schedule: "@every 24h"
-      ofelia.job-exec.bikebikebike-browserlist.container: "bikebikebike"
-      ofelia.job-exec.bikebikebike-browserlist.command: "/root/.local/share/pnpm/pnpm update browserlist@latest"
-      ofelia.job-exec.bikebikebike-browserlist.user: "root:root"
+      ofelia.job-exec.bikebike-caniuse.schedule: "@every 6h"
+      ofelia.job-exec.bikebike-caniuse.container: "bikebike"
+      ofelia.job-exec.bikebike-caniuse.command: "/app/BikeBike/caniuse.js"
+      ofelia.job-exec.bikebike-caniuse.user: "root:root"
+      ofelia.job-exec.bikebike-browserlist.schedule: "@every 24h"
+      ofelia.job-exec.bikebike-browserlist.container: "bikebike"
+      ofelia.job-exec.bikebike-browserlist.command: "/root/.local/share/pnpm/pnpm update browserlist@latest"
+      ofelia.job-exec.bikebike-browserlist.user: "root:root"
+      ofelia.job-exec.bikebike-error-digest.user: "root:root"
+      ofelia.job-exec.bikebike-error-digest.command: "/app/BikeBike/bin/rails runner ErrorReportDigest.deliver_today!"
+      ofelia.job-exec.bikebike-error-digest.container: "bikebike"
+      ofelia.job-exec.bikebike-error-digest.schedule: "55 3 * * *"
     restart: always
     logging:
       driver: "json-file"  
@@ -134,14 +140,14 @@ services:
 
 # Currently set to false for all volumes for development
 volumes:
-  bikebikebike_db:
-    external: false 
-  bikebikebike:
-    external: false 
-  bikebikebike_bundle:
-    external: false 
-  bikebikebike_uploads:
-    external: false 
+  bikebike_db:
+    external: true 
+  bikebike:
+    external: true 
+  bikebike_bundle:
+    external: true 
+  bikebike_uploads:
+    external: true 
 
 # Remove this network if you don't use it
 networks:
