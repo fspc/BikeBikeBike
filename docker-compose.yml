@@ -130,7 +130,7 @@ services:
       ofelia.job-exec.bikebike-error-digest.user: "root:root"
       ofelia.job-exec.bikebike-error-digest.command: "/app/BikeBike/bin/rails runner ErrorReportDigest.deliver_today!"
       ofelia.job-exec.bikebike-error-digest.container: "bikebike"
-      ofelia.job-exec.bikebike-error-digest.schedule: "55 3 * * *"
+      ofelia.job-exec.bikebike-error-digest.schedule: "0 55 3 * * *"
     restart: always
     logging:
       driver: "json-file"  
