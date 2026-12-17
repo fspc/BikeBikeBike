@@ -217,16 +217,20 @@ The job is defined by labels on the `bikebike` service in
 [docker-compose.yml](docker-compose.yml):
 
 ```yaml
-ofelia.job-exec.bikebike-error-digest.schedule: "55 3 * * *"   # 03:55 UTC
+ofelia.job-exec.bikebike-error-digest.schedule: "0 55 3 * * *"  # 03:55:00 UTC
 ofelia.job-exec.bikebike-error-digest.container: "bikebike"
 ofelia.job-exec.bikebike-error-digest.command: "/app/BikeBike/bin/rails runner ErrorReportDigest.deliver_today!"
 ofelia.job-exec.bikebike-error-digest.user: "root:root"
 ```
 
-Ofelia's clock is **UTC**, so `55 3 * * *` lands at 22:55 ET in winter
-(EST) and 23:55 ET in summer (EDT) — always inside the intended calendar
-day.  (04:55 UTC would drift past midnight during EDT and would compute the
-wrong day's window, silently skipping that day's reports.)
+Ofelia's cron has a **seconds** field — six fields in total:
+`second minute hour day month weekday`.  A five-field expression is
+silently misread one field to the left (`55 3 * * *` fired *every hour* at
+HH:03:55), so always write all six fields.  The clock is **UTC**, so
+`0 55 3 * * *` (03:55:00 UTC) lands at 22:55 ET in winter (EST) and 23:55
+ET in summer (EDT) — always inside the intended calendar day.  (04:55 UTC
+would drift past midnight during EDT and would compute the wrong day's
+window, silently skipping that day's reports.)
 
 **When you add or change a cron job** — container labels are immutable, so
 the *target* container must be recreated first, then Ofelia re-reads them:
@@ -243,7 +247,7 @@ docker compose restart                        # Ofelia reloads the jobs
 Ofelia confirms registration in its log:
 
 ```
-New job registered "bikebike-error-digest" - ".../rails runner ErrorReportDigest.deliver_today!" - "55 3 * * *"
+New job registered "bikebike-error-digest" - ".../rails runner ErrorReportDigest.deliver_today!" - "0 55 3 * * "*
 Starting scheduler with 3 jobs
 ```
 
