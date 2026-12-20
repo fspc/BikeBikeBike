@@ -1,6 +1,6 @@
 GIT
-  remote: https://github.com/bikebike/bikecollectives_core.git
-  revision: 308dd1f8a8dae5232a77ba16e7c0725ba41bb874
+  remote: https://git.bikeshopi.dev/bike/bikecollectives_core.git
+  revision: bcffe826e5e07f631f6147ffb8d9f3cde07903f4
   branch: master
   specs:
     bikecollectives_core (0.1.0)
