@@ -141,6 +141,9 @@ class ApplicationController < BaseController
   end
 
   def confirmation_sent(user)
+    # generate_confirmation may have already rendered (unknown user ->403);
+    # a second render raises DoubleRenderError.
+    return if performed?
     
     template = 'login_confirmation_sent'
     @page_title ||= 'page_titles.403.Please_Check_Email'
@@ -191,11 +194,15 @@ class ApplicationController < BaseController
   end
 
   def js_error
+    # Blank messages (scanners hitting the endpoint, empty beacons) carry
+    # no signal - do not create a report for them.
+    return render json: {} if params[:message].blank? && params[:stack].blank?
+
     stack = params[:stack] || "#{params[:message]}\n\tat #{params[:url] || params[:location]}:#{params[:line]}:#{params[:col]}"
     requests = Request.where(session_id: session.id).order("created_at DESC")
     on_error(
       Report.create(
-        request_id: requests.first.request_id,
+        request_id: requests.first&.request_id,
         signature: params[:message],
         severity: :error,
         source: :javascript,
@@ -210,6 +217,24 @@ class ApplicationController < BaseController
 
       # show the error page
       error_500 exception
+    end
+
+    # Crawlers/fediverse fetchers negotiate formats we ship no views for
+    # (json, application/activity+json, application/ld+json). A missing
+    # template there is a content-negotiation miss, not an app fault:
+    # answer406 instead of a500 + digest report. Missing HTML views and
+    # our own XHR calls keep the StandardError path above unchanged.
+    # (av4.2.8 MissingTemplate exposes no #details - formats are parsed
+    # from the message, which embeds details.inspect.)
+    rescue_from ActionView::MissingTemplate do |exception|
+      formats = (exception.message[/with \{.*?:formats=>\[([^\]]*)\]/m, 1] || '')
+                 .split(',').map { |f| f.strip.gsub(/[:'"]/, '') }
+      if formats.any? && !formats.include?('html') && !request.xhr?
+        head :not_acceptable
+      else
+        handle_exception exception
+        error_500 exception
+      end
     end
   end
 

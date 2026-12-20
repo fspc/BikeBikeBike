@@ -26,13 +26,30 @@ class ErrorReportDigest
   def self.deliver_on(day = TZ.today)
     reports = Report.where(created_at: day.beginning_of_day..day.end_of_day)
                     .order(:created_at, :id)
+                    .to_a
+    raw = reports.size
+    reports = hygiene(reports)
     if reports.empty?
-      puts "ErrorReportDigest: no reports for #{day} - nothing sent"
+      if raw > 0
+        puts "ErrorReportDigest: #{raw} report(s) for #{day} were blank/duplicate - nothing sent"
+      else
+        puts "ErrorReportDigest: no reports for #{day} - nothing sent"
+      end
       return false
     end
     UserMailer.error_report_digest(reports, day.to_s).deliver_now
-    puts "ErrorReportDigest: sent #{reports.size} report(s) for #{day}"
+    suppressed = raw - reports.size
+    note = suppressed > 0 ? " (#{suppressed} blank/duplicate suppressed)" : ""
+    puts "ErrorReportDigest: sent #{reports.size} report(s) for #{day}#{note}"
     true
+  end
+
+  # Reports with no signature carry no signal (scanners POSTing empty params
+  # to /js_error/); exact [source, signature] duplicates (a crawler retrying
+  # one error) collapse to their first occurrence.
+  def self.hygiene(reports)
+    reports.reject { |r| r.signature.blank? }
+           .uniq { |r| [r.source.to_s, r.signature.to_s] }
   end
 
   # Deletes reports older than +days+, then requests from the same window.
