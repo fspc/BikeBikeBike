@@ -1746,6 +1746,12 @@ es:
         payment_pending: Gracias. Tu pago está pendiente.
     about_bikebike:
       paragraphs:
+        Stay_Connected: |
+          La comunidad de Bike!Bike! se mantiene activa durante todo el año a través de la Bike Collective Network. Ya sea que dirijas un taller local o quieras ayudar a organizar una futura conferencia de Bike!Bike!, puedes usar estas herramientas gratuitas de la comunidad:
+
+          - [La Wiki de Bike Collectives](https://bikecollectives.org/wiki): Explora y edita nuestra base de conocimiento colaborativa. Encontrarás kits de inicio, manuales de talleres y un directorio global de proyectos de bicicletas, junto con guías para organizar un evento de Bike!Bike!, descripciones de roles de voluntariado y notas de las reuniones de coordinación.
+
+          - [La lista de correo Think Tank](https://lists.bikecollectives.org/postorius/lists/thethinktank.lists.bikecollectives.org/): Únete a más de 900 organizadores de más de 500 talleres de bicicletas comunitarios en todo el mundo para hacer preguntas, resolver problemas de operación de los talleres y colaborar en la planificación de conferencias por correo electrónico.
         Who_is_Invited: No es necesario ser personas o grupos expertos solo tener
           las ganas y la disposición de compartir lo que sabes de organización estructural,
           mecánica, cambio social. Lo que puedas aportar respecto a alternativas para
@@ -1779,6 +1785,7 @@ es:
           o en un documento físico al llegar a la conferencia.
         Volunteer: "¡Sí, por favor! "
       headings:
+        Stay_Connected: ¿Cómo puedo mantenerme en contacto y ayudar a organizar?
         Amenities: "¿Dónde puedo dormir? ¿Qué puedo comer? ¿Cómo puedo moverme?"
         Types_of_Workshops: "¿Qué tipo de talleres habrá?"
         Volunteer: "¿Puedo ser voluntario?"

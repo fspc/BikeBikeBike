@@ -5,6 +5,10 @@
 			%h2=_'articles.about_bikebike.headings.What_is_BikeBike', :t
 			%p=_'articles.about_bikebike.paragraphs.What_is_BikeBike', :p
 
+		= columns(medium: 12) do
+			%h3=_'articles.about_bikebike.headings.Stay_Connected', :t
+			=m('articles.about_bikebike.paragraphs.Stay_Connected', :p)
+
 		= columns(medium: 12, class: 'featured-image-container') do
 			%h3=_'articles.about_bikebike.headings.bicycle_project', :t
 			%figure{style: "background-image: url(#{image_path('columbus_people.jpg')})"}

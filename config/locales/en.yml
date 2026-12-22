@@ -2216,6 +2216,12 @@ en:
         is_attending: Attending?
     about_bikebike:
       paragraphs:
+        Stay_Connected: |
+          The Bike!Bike! community stays active year-round through the Bike Collective Network. Whether you are running a local shop or want to help organize an upcoming Bike!Bike! conference, you can use these free community tools:
+
+          - [Bike Collectives Wiki](https://bikecollectives.org/wiki): Explore and edit our collaborative knowledge base. You will find starter kits, shop manuals, and a global directory of bike projects, alongside guides on how to host a Bike!Bike! event, volunteer role descriptions, and coordination meeting notes.
+
+          - [The Think Tank Email List](https://lists.bikecollectives.org/postorius/lists/thethinktank.lists.bikecollectives.org/): Join over 900 organizers from more than 500 community bike shops worldwide to ask questions, troubleshoot shop operations, and collaborate on conference planning via email.
         bicycle_project_paragraph: Community bicycle projects do many different things.
           Some use bicycles to change society, the economy, or the environment. Some
           have community bike shops. Some promote bicycle use and making their communities
@@ -2255,6 +2261,7 @@ en:
         low_cost: Shops that provide free or low-cost services to the community
         no_money: Organizations that recycle bicycles and parts
       headings:
+        Stay_Connected: How can I stay connected and help organize?
         bicycle_project: What is a community bicycle project?
         Who_is_Invited: Who is invited?
         Types_of_Workshops: What types of workshops will there be?

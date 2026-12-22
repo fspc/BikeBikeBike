@@ -1102,6 +1102,12 @@ fr:
   articles:
     about_bikebike:
       paragraphs:
+        Stay_Connected: |
+          La communauté Bike!Bike! reste active tout au long de l’année grâce au Bike Collective Network. Que vous dirigiez un atelier local ou que vous souhaitiez aider à organiser une prochaine conférence Bike!Bike!, vous pouvez utiliser ces outils communautaires gratuits :
+
+          - [Le wiki Bike Collectives](https://bikecollectives.org/wiki): Explorez et modifiez notre base de connaissances collaborative. Vous y trouverez des kits de démarrage, des manuels d’ateliers et un répertoire mondial des projets de vélo, ainsi que des guides pour organiser un événement Bike!Bike!, des descriptions de rôles de bénévoles et des comptes rendus des réunions de coordination.
+
+          - [La liste de courriel Think Tank](https://lists.bikecollectives.org/postorius/lists/thethinktank.lists.bikecollectives.org/): Rejoignez plus de 900 organisateurs de plus de 500 ateliers de vélo communautaires partout dans le monde pour poser des questions, résoudre des problèmes d’exploitation d’ateliers et collaborer à la planification de conférences par courriel.
         What_is_BikeBike: Bike!Bike!, c’est un congrès international annuel organisé
           par et pour les ateliers de vélo communautaires. Cet événement invite les
           personnes qui travaillent ou font du bénévolat pour des ateliers de vélo
@@ -1139,6 +1145,7 @@ fr:
           sur le site Web, ou sur papier dès votre arrivée.
         Volunteer: Oui, bien sûr!
       headings:
+        Stay_Connected: Comment rester en contact et aider à l’organisation?
         What_is_BikeBike: C’est quoi Bike!Bike!?
         bicycle_project: Qu’est-ce qu’un atelier de vélo communautaire?
         Who_is_Invited: Qui est invité?
