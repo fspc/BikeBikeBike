@@ -80,8 +80,14 @@ class ApplicationController < BaseController
     Rails.logger.info("error report stored: [#{report.source}] #{report.signature}")
   end
 
+  # User agents known to be crawlers / preview fetchers. Their requests are
+  # not worth storing (no Request row) and their JS errors carry no signal —
+  # a cross-origin failure surfaces to them as a bare "Script error." with no
+  # URL, line or stack — so both are filtered out of the daily digest.
+  BOT_USER_AGENTS = /Googlebot|bingbot|BingPreview|YandexBot|Baiduspider|DuckDuckBot|Slurp|facebookexternalhit|Twitterbot|LinkedInBot|Applebot|SemrushBot|AhrefsBot|GPTBot|ClaudeBot|Amazonbot|Bytespider|PetalBot|Sogou|Exabot|ia_archiver|MJ12bot|DotBot|DuluxBot/i
+
   def application_setup
-    if request.user_agent =~ /Googlebot/
+    if request.user_agent =~ BOT_USER_AGENTS
       @user_type = :bot
     elsif request.url =~ /^.*\.php(\?.*)?$/
       @user_type = :potential_bot
@@ -194,15 +200,24 @@ class ApplicationController < BaseController
   end
 
   def js_error
+    # Crawlers' JS errors carry no actionable detail (a cross-origin failure
+    # arrives as a bare "Script error." with no URL, line or stack) and would
+    # only add noise to the daily digest.
+    return render json: {} if @user_type == :bot
     # Blank messages (scanners hitting the endpoint, empty beacons) carry
     # no signal - do not create a report for them.
     return render json: {} if params[:message].blank? && params[:stack].blank?
 
     stack = params[:stack] || "#{params[:message]}\n\tat #{params[:url] || params[:location]}:#{params[:line]}:#{params[:col]}"
-    requests = Request.where(session_id: session.id).order("created_at DESC")
     on_error(
       Report.create(
-        request_id: requests.first&.request_id,
+        # Link to THIS request. capture_page_info (an after_filter) writes the
+        # Request row with this same request.uuid after the action returns, so
+        # the two always match. The previous lookup took the session's most
+        # recent Request, which at action time was still the *previous* one —
+        # that off-by-one made consecutive errors point at each other and made
+        # a report's "Error details" disagree with its "Params message".
+        request_id: request.uuid,
         signature: params[:message],
         severity: :error,
         source: :javascript,

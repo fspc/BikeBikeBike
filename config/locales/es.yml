@@ -1942,6 +1942,9 @@ es:
     conference:
       poster: "%{conference_title} póster"
   forms:
+    turnstile:
+      error: La verificación falló. Inténtalo de nuevo.
+      retry: Reintentar
     labels:
       generic:
         hosting_dates: "¿Cuándo estarás en la ciudad?"

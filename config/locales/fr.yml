@@ -1831,6 +1831,9 @@ fr:
           prévoyez de le faire, veuillez le faire le plus vite possible afin de nous
           aider à bien nous préparer à votre visite.
   forms:
+    turnstile:
+      error: La vérification a échoué. Veuillez réessayer.
+      retry: Réessayer
     actions:
       generic:
         facebook_sign_in: Connexion à Facebook

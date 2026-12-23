@@ -109,9 +109,42 @@
     d3.select("#map").attr('class', 'loaded');
   }
 
-  document.onreadystatechange = function () {
-    if (document.readyState == 'complete') {
-      loadMap();
+  // topojson.js (which also defines d3) is a plain <script src> earlier in
+  // the document; if it failed to load — flaky network, a blocking extension —
+  // d3 is undefined and loadMap() throws an uncaught ReferenceError into the
+  // error reporter. Guard it, retry the asset once, then give up quietly.
+  var retriedTopojson = false;
+
+  function retryTopojson() {
+    if (retriedTopojson) return;
+    retriedTopojson = true;
+    var tag = document.querySelector('script[src*="topojson"]');
+    if (!tag || !tag.src) return;
+    var script = document.createElement('script');
+    script.src = tag.src;
+    script.onload = boot;
+    document.head.appendChild(script);
+  }
+
+  function boot() {
+    if (typeof d3 === 'undefined' || typeof topojson === 'undefined') {
+      retryTopojson();
+      return;
     }
-  };
+    loadMap();
+  }
+
+  // readystatechange is a single-assignment property and never fires if the
+  // document is already complete, so check the state first, and use
+  // addEventListener so we never clobber another script's handler.
+  if (document.readyState === 'complete') {
+    boot();
+  } else {
+    document.addEventListener('readystatechange', function onReadyStateChange() {
+      if (document.readyState === 'complete') {
+        document.removeEventListener('readystatechange', onReadyStateChange);
+        boot();
+      }
+    });
+  }
 })();

@@ -2376,6 +2376,9 @@ en:
     conference:
       poster: "%{conference_title} poster"
   forms:
+    turnstile:
+      error: Verification failed. Please try again.
+      retry: Try again
     labels:
       generic:
         pronoun: Pronoun

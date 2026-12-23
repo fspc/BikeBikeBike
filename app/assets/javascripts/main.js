@@ -14,6 +14,54 @@
         );
         return false;
     };
+
+    // Cloudflare Turnstile calls this via data-error-callback when a widget
+    // fails: 300*/600* challenge failures, an iframe that would not load, a
+    // widget that hung. Returning true tells Turnstile we handled it, so it
+    // does NOT throw an uncaught TurnstileError — without this every widget
+    // failure reached window.onerror and filled the daily error digest with
+    // codes we cannot act on.
+    //
+    // It also surfaces a translated message with a retry button, because
+    // ApplicationController#verify_turnstile? fails closed: with no token the
+    // visitor simply cannot proceed, and a silently dead widget leaves them
+    // stuck (we have logs of a user retrying the same form for 30 minutes).
+    function showTurnstileError(widget) {
+        if (widget.getAttribute('data-error-shown')) return;
+        widget.setAttribute('data-error-shown', '1');
+
+        var message = widget.getAttribute('data-error-message');
+        if (!message || !widget.parentNode) return;
+
+        var notice = document.createElement('p');
+        notice.className = 'turnstile-error';
+        notice.appendChild(document.createTextNode(message + ' '));
+
+        var retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'button turnstile-retry';
+        retry.textContent = widget.getAttribute('data-retry-label') || '';
+        retry.addEventListener('click', function() {
+            if (notice.parentNode) notice.parentNode.removeChild(notice);
+            widget.removeAttribute('data-error-shown');
+            if (window.turnstile && typeof window.turnstile.reset === 'function') {
+                window.turnstile.reset();
+            }
+        });
+        notice.appendChild(retry);
+
+        widget.parentNode.insertBefore(notice, widget.nextSibling);
+    }
+
+    window.onTurnstileError = function() {
+        var widgets = document.querySelectorAll('.cf-turnstile');
+        for (var i = 0; i < widgets.length; i++) {
+            showTurnstileError(widgets[i]);
+        }
+        // truthy = "handled": stops Turnstile re-throwing to window.onerror
+        return true;
+    };
+
     window.forEach = function(a, f) { Array.prototype.forEach.call(a, f) };
     window.forEachElement = function(s, f, p) { forEach((p || document).querySelectorAll(s), f) };
     
