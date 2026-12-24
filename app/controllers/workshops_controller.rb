@@ -306,7 +306,15 @@ class WorkshopsController < ApplicationController
     # create the user if they don't exist and send them a link to register
     unless user
       user = User.create(email: params[:email], locale: I18n.locale)
-      generate_confirmation(user, register_path(@this_conference.slug))
+      # Build the confirmation directly instead of calling generate_confirmation:
+      # this admin form has no Turnstile widget (the gate would reject it) and it
+      # must not stamp this administrator's session with the target user's id.
+      # Same convention as conference_administration (direct build, ~line 1118).
+      confirmation = EmailConfirmation.create(
+        user_id: user.id,
+        expiry: Time.now + 12.hours,
+        url: register_path(@this_conference.slug))
+      send_mail(:email_confirmation, confirmation.id) if user && confirmation.persisted?
     end
 
     workshop = Workshop.find_by_id_and_conference_id(params[:workshop_id], @this_conference.id)
