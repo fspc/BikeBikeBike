@@ -261,7 +261,7 @@ private
 
   def send_registration_confirmation_email(registration)
     unless verify_turnstile?(params[cf-turnstile-response] || params[:cf_turnstile_response])
-      flash.now[:error] = recaptcha.errors.verification_failed
+      flash.now[:error] = 'forms.turnstile.error'
       return render about
     end
     send_mail(:registration_confirmation, registration.id)

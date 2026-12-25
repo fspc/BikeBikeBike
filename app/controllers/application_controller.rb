@@ -729,7 +729,7 @@ class ApplicationController < BaseController
       # puts lookup_context.find_all(params[:action], params[:controller]).inspect 
 
       unless verify_turnstile?(params['cf-turnstile-response'] || params[:cf_turnstile_response])
-        flash.now[:error] = 'recaptcha.errors.verification_failed'
+        flash.now[:error] = 'forms.turnstile.error'
         return render 'about'
       end
   
