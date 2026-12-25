@@ -1,4 +1,8 @@
 = render :partial => 'application/header', :locals => {:page_group => 'about', :page_key => 'About_BikeBike', :image_file => 'workshop.jpg'}
+- if flash[:error].present?
+	- fk = flash[:error].to_s
+	- fk = "articles.conference_registration.error.#{fk}" unless fk.include?(".")
+	.message.error=_(I18n.exists?(fk) ? fk : flash[:error].to_s.humanize)
 %article
 	= row do
 		= columns(medium: 12) do
